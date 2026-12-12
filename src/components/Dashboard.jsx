@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { Icon, RankEmblem } from "./Icons";
 import { LIFTS, monday, shiftDate } from "../../public/shared/history.mjs";
 export function weight(value, unit = "lb") {
@@ -26,7 +27,7 @@ export function Meter({ value, color, label }) {
     </div>
   );
 }
-export function ConsistencyPanel({ data, today, onRank }) {
+export function ConsistencyPanel({ data, today, onRank, events, unit }) {
   const rank = (
     <button
       className={`${today ? "" : "panel "}consistency-panel`}
@@ -60,13 +61,22 @@ export function ConsistencyPanel({ data, today, onRank }) {
       aria-label="Consistency rank and calendar"
     >
       {rank}
-      <Rhythm data={data} today={today} />
+      <Rhythm data={data} today={today} events={events} unit={unit} />
     </section>
   ) : (
     rank
   );
 }
-export function Rhythm({ data, today }) {
+export function Rhythm({ data, today, events, unit }) {
+  const dialog = useRef(null);
+  const [selected, setSelected] = useState(null);
+  const records = selected
+    ? events.filter((event) => event.date === selected)
+    : [];
+  function openDay(date) {
+    setSelected(date);
+    dialog.current.showModal();
+  }
   const start = shiftDate(monday(today), -77);
   const columns = Array.from({ length: 12 }, (_, i) =>
     Array.from({ length: 7 }, (_, j) => shiftDate(start, i * 7 + j)),
@@ -96,15 +106,27 @@ export function Rhythm({ data, today }) {
         </div>
         {columns.map((week, i) => (
           <div className="heat-week" key={i}>
-            {week.map((date) => (
-              <span
-                key={date}
-                role="img"
-                className={`heat-cell ${data.set.has(date) ? "trained" : ""} ${date > today ? "future" : ""} ${date === today ? "today" : ""}`}
-                title={`${date}: ${date > today ? "upcoming" : data.set.has(date) ? "training day" : "rest / no record"}`}
-                aria-label={`${date}: ${date > today ? "upcoming" : data.set.has(date) ? "training day" : "rest or no record"}`}
-              />
-            ))}
+            {week.map((date) =>
+              data.set.has(date) ? (
+                <button
+                  type="button"
+                  className={`heat-cell trained ${date === today ? "today" : ""}`}
+                  key={date}
+                  title={`View training on ${date}`}
+                  aria-label={`View training on ${date}`}
+                  aria-haspopup="dialog"
+                  onClick={() => openDay(date)}
+                />
+              ) : (
+                <span
+                  key={date}
+                  role="img"
+                  className={`heat-cell ${date > today ? "future" : ""} ${date === today ? "today" : ""}`}
+                  title={`${date}: ${date > today ? "upcoming" : "rest / no record"}`}
+                  aria-label={`${date}: ${date > today ? "upcoming" : "rest or no record"}`}
+                />
+              ),
+            )}
           </div>
         ))}
       </div>
@@ -124,6 +146,33 @@ export function Rhythm({ data, today }) {
           </span>
         </div>
       </div>
+      {data.set.size > 0 && (
+        <p className="small muted">Select a trained day to see its log.</p>
+      )}
+      <dialog
+        ref={dialog}
+        className="modal panel"
+        aria-labelledby="training-day-title"
+        onClose={() => setSelected(null)}
+      >
+        <div className="section-heading">
+          <h2 id="training-day-title">
+            Training log
+            {selected &&
+              ` · ${new Date(`${selected}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`}
+          </h2>
+          <button
+            className="icon-button"
+            aria-label="Close training log"
+            onClick={() => dialog.current.close()}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+        {selected && (
+          <ActivityList events={records} unit={unit} limit={records.length} />
+        )}
+      </dialog>
     </section>
   );
 }
@@ -171,9 +220,9 @@ export function ActivityList({ events, unit, limit = 6 }) {
                 ? "Auto Bulgarian"
                 : e.source === "smolov"
                   ? `Smolov SBD · ${e.kind === "warmup" ? "warm-up" : `${e.reps} actual reps`}`
-                : e.source === "bodyweight"
-                  ? `Away Strength · ${e.variant}`
-                  : "Accessory Lifts"}
+                  : e.source === "bodyweight"
+                    ? `Away Strength · ${e.variant}`
+                    : "Accessory Lifts"}
             </span>
           </div>
           <div className="activity-result">

@@ -110,15 +110,17 @@
 
 .consistency-with-calendar .heat-week,
 .consistency-with-calendar .day-labels {
-  grid-template-rows: repeat(7, 15px);
+  grid-template-rows: repeat(7, 24px);
   gap: 5px;
 }
 
 .consistency-with-calendar .day-labels span {
-  line-height: 15px;
+  line-height: 24px;
 }
 
 .consistency-with-calendar .heat-cell {
+  border: 0;
+  padding: 0;
   border-radius: 2px;
   box-shadow: none;
 }

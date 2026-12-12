@@ -208,6 +208,8 @@ export default function App() {
               />
               <ConsistencyPanel
                 data={data.consistency}
+                events={data.events}
+                unit={store.prefs.unit}
                 today={store.today}
                 onRank={() => navigate("rank")}
               />
