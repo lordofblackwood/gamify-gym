@@ -222,7 +222,7 @@ export function ActivityList({ events, unit, limit = 6 }) {
                   ? `Smolov SBD · ${e.kind === "warmup" ? "warm-up" : `${e.reps} actual reps`}`
                   : e.source === "bodyweight"
                     ? `Away Strength · ${e.variant}`
-                    : "Accessory Lifts"}
+                    : e.source === "amrap" ? `Weekly AMRAP · ${e.reps} reps` : "Accessory Lifts"}
             </span>
           </div>
           <div className="activity-result">

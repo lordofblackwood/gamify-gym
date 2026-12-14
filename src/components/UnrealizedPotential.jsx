@@ -83,7 +83,7 @@ export function UnrealizedPotential({ strength, unit }) {
                 </div>
                 <span className="small muted">
                   {lift.evidence
-                    ? `${weight(lift.evidence.weight, unit)} ${unit} × ${lift.evidence.reps} reps · ${lift.evidence.date}`
+                    ? `${weight(lift.evidence.weight, unit)} ${unit} × ${lift.evidence.reps} reps · ${lift.evidence.date}${lift.evidence.source === "amrap" ? " · Weekly AMRAP" : ""}${lift.evidence.estimateReps < lift.evidence.reps ? " · estimate capped at 12 reps" : ""}`
                     : "No eligible completed rep set synced"}
                 </span>
               </div>
@@ -91,14 +91,14 @@ export function UnrealizedPotential({ strength, unit }) {
           </div>
           <p className="small muted">
             Estimated 1RM (e1RM) uses the Epley formula: weight × (1 + reps ÷
-            30), from completed Auto Bulgarian backoff sets and Smolov working sets of 2–10 reps. Reps
-            are per set. Each lift uses the higher of its best single and
-            estimate for potential only.
+            30), from completed Auto Bulgarian backoff sets and Smolov working sets of 2–10 reps, plus Weekly AMRAP sets.
+            AMRAP estimates use up to 12 reps; a 1-rep AMRAP estimates the logged load without counting as a tested single.
+            Each lift uses the higher of its best single and estimate for potential only.
           </p>
           <p className="small muted">
             These are historical estimates, not verified maxes or prescribed
             attempts. Only successful singles earn actual power. Updating and
-            opening Auto Bulgarian or Smolov SBD online syncs completed rep-set evidence
+            opening a connected tracker online syncs completed rep-set evidence
             automatically.
           </p>
         </details>

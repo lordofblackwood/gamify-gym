@@ -3,13 +3,16 @@ import {
   BODYWEIGHT_EXERCISES,
   validateBodyweightState,
 } from "./bodyweight.mjs";
+import { AMRAP_KEY, amrapSnapshot, validateAmrap } from "./weekly-amrap-history.mjs";
 export const SOURCE_KEYS = {
+  amrap: AMRAP_KEY,
   bulgarian: "auto-bulgarian:state:v2",
   accessory: "accessory-lift-tracker-v1",
   bodyweight: BODYWEIGHT_KEY,
   smolov: "smolov-sbd:encrypted-history:v1",
 };
 export const SOURCE_NAMES = {
+  amrap: "Weekly AMRAP",
   bulgarian: "Auto Bulgarian",
   accessory: "Accessory Lifts",
   bodyweight: "Away Strength",
@@ -42,6 +45,7 @@ function check(ok, message) {
   if (!ok) throw new Error(message);
 }
 export function normalizeHistory(source, raw) {
+  if (source === "amrap") return amrapSnapshot(raw);
   const value = typeof raw === "string" ? JSON.parse(raw) : raw;
   check(
     value && typeof value === "object",
@@ -196,6 +200,7 @@ export function normalizeHistory(source, raw) {
   };
 }
 export function validateSnapshot(s, source) {
+  if (source === "amrap") return validateAmrap(s, source);
   check(
     Object.hasOwn(SOURCE_KEYS, source) &&
       s?.schema === 1 &&

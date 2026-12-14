@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Icon } from "./Icons";
 import { newCode } from "../../public/shared/sync.mjs";
 const sources = [
+  ["amrap", "Weekly AMRAP", "Weekly squat, bench and deadlift sets · estimated maxes",
+    "https://lordofblackwood.github.io/mica-site/micaos/weekly-amrap.html"],
   [
     "bulgarian",
     "Auto Bulgarian",
@@ -204,6 +206,7 @@ export function Connect({ store, onDemo, install }) {
             paste the code and tap <strong>Connect dashboard</strong>.
           </li>
           <li>Repeat in your existing Accessory Lifts home-screen app.</li>
+          <li>Open Weekly AMRAP where you already log sets. Paste the same code under <strong>Powerlevel sync</strong>.</li>
           <li>For bodyweight workouts, install Away Strength from its link above. In its Sync tab, paste the same code and tap <strong>Connect dashboard</strong>.</li>
           <li>For Smolov SBD, use the same code in Settings. Its independent source keeps Auto Bulgarian history intact.</li>
         </ol>

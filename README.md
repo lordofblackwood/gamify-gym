@@ -30,6 +30,10 @@ Profile photos accept JPG, PNG, or WebP up to 2 MB. The original image bytes and
 
 History corrections, undo and resets recalculate strength and power. Future-dated records are excluded until their date arrives. Demo records are explicitly labeled and never uploaded. This is a fantasy fitness-game scale, not an official Dragon Ball ranking, medical assessment or population strength percentile.
 
+## Weekly AMRAP
+
+Use your existing Powerlevel code in Weekly AMRAP under **Powerlevel sync**. Its saved SBD sets sync as their own encrypted history and appear in History. They contribute only to the estimated max, never to tested singles or earned forms. Epley uses up to 12 reps for this source; longer sets are still displayed in full. A one-rep AMRAP estimates the logged load. Unlogged sets, zero-rep attempts and accessories don't contribute to the max. Pair the installation that holds your existing log; a different installation cannot silently overwrite it.
+
 ## Away Strength bodyweight tracker
 
 Away Strength has its own [GitHub repository](https://github.com/lordofblackwood/away-strength) and [Pages site](https://lordofblackwood.github.io/away-strength/), with an independent build, manifest, and service-worker scope. It tracks only air squats, push-ups, and glute bridges. Each movement and variation has independent levels: 1×10 → 2×10 → 3×10 → 1×12, continuing through 3×20. Starting reps can be reduced in Adjust. Comfortable completions can advance or repeat; hard completions repeat; stopping early reduces sets or reps without increasing total volume. This is an app progression rule, not a validated daily training protocol.

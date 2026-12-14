@@ -31,13 +31,16 @@ export function unrealizedPotential(events, actualRecords, profile = {}) {
       continue;
     const repSet = event.source === "bulgarian" && event.singleCompleted
       ? event.repSet
-      : event.source === "smolov" && event.kind === "working" && event.sets === 1
+      : ((event.source === "smolov" && event.kind === "working") || event.source === "amrap") && event.sets === 1
         ? event
         : null;
-    const estimated = estimatedOneRepMax(
-      repSet?.weight,
-      repSet?.reps,
-    );
+    // Weekly AMRAP targets 12. Longer sets remain in history but don't inflate the estimate.
+    const amrap = event.source === "amrap" && repSet;
+    const estimateReps = amrap ? Math.min(12, repSet.reps) : repSet?.reps;
+    const estimated = amrap && Number.isFinite(repSet.weight) && repSet.weight > 0 &&
+        Number.isInteger(estimateReps) && estimateReps >= 1
+      ? repSet.weight * (estimateReps === 1 ? 1 : 1 + estimateReps / 30)
+      : estimatedOneRepMax(repSet?.weight, repSet?.reps);
     const previous = estimates[event.exercise];
     if (
       estimated !== null &&
@@ -49,6 +52,7 @@ export function unrealizedPotential(events, actualRecords, profile = {}) {
         estimated,
         weight: repSet.weight,
         reps: repSet.reps,
+        ...(amrap ? { estimateReps, source: "amrap" } : {}),
         date: event.date,
         eventId: event.id,
       };
