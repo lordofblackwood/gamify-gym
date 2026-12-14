@@ -23,8 +23,8 @@ export function UnrealizedPotential({ strength, unit }) {
           <strong className="potential-form-name">
             {projected
               ? projected.transformation.name
-              : potential.hasPotential
-                ? "Awaiting proven singles"
+              : potential.hasEvidence && !potential.calibrated
+                ? "Rep estimates available"
                 : potential.hasEvidence
                   ? "No unrealized gap"
                   : "No rep estimate yet"}
@@ -54,8 +54,8 @@ export function UnrealizedPotential({ strength, unit }) {
           </>
         ) : (
           <p className="potential-empty">
-            {potential.hasPotential
-              ? "Your rep sets suggest hidden strength. Record all three singles to reveal its potential transformation."
+            {potential.hasEvidence && !potential.calibrated
+              ? "See your per-lift estimates below. Record all three tested singles to calculate a potential transformation."
               : potential.hasEvidence
                 ? "Your proven singles already match or exceed your rep-set estimates. No unrealized power gap right now."
                 : "A completed rep set that estimates above your best single will reveal hidden power here."}
