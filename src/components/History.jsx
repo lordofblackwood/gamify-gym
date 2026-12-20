@@ -2,9 +2,15 @@ import { useState } from "react";
 import { ActivityList, weight } from "./Dashboard";
 export function History({ data, unit, onUnit }) {
   const [source, setSource] = useState("all");
+  const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(30);
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const events = data.events.filter(
-    (e) => source === "all" || e.source === source,
+    (e) =>
+      (source === "all" || e.source === source) &&
+      terms.every((term) =>
+        `${e.name} ${e.variant || ""}`.toLowerCase().includes(term),
+      ),
   );
   return (
     <>
@@ -52,7 +58,41 @@ export function History({ data, unit, onUnit }) {
         </label>
       </div>
       <section className="panel history-panel">
-        <ActivityList events={events} unit={unit} limit={limit} />
+        <div className="button-row">
+          <input
+            type="search"
+            aria-label="Search training history by exercise or variation"
+            placeholder="Find exercise or variation"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(30);
+            }}
+          />
+          {query && (
+            <button
+              className="text-button"
+              onClick={() => {
+                setQuery("");
+                setLimit(30);
+              }}
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+        {data.events.length > 0 && (
+          <p className="small muted" role="status">
+            {events.length} matching {events.length === 1 ? "entry" : "entries"}
+          </p>
+        )}
+        {data.events.length && !events.length ? (
+          <p className="empty-copy">
+            No entries match. Try another exercise or tracker.
+          </p>
+        ) : (
+          <ActivityList events={events} unit={unit} limit={limit} />
+        )}
         {events.length > limit ? (
           <button className="text-button" onClick={() => setLimit(limit + 30)}>
             Show 30 more
