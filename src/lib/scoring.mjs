@@ -38,22 +38,7 @@ export function strength(events, profile = {}) {
     potential: unrealizedPotential(events, records, profile),
   };
 }
-export function consistency(events, today, target = 4) {
-  const days = [
-    ...new Set(
-      events.filter((e) => e.countsDay && e.date <= today).map((e) => e.date),
-    ),
-  ].sort();
-  const set = new Set(days);
-  const week = monday(today);
-  // Only completed calendar weeks affect rank; partial current weeks never punish rest days.
-  const weeks = Array.from({ length: 12 }, (_, i) => {
-    const start = shiftDate(week, -7 * (12 - i));
-    const count = Array.from({ length: 7 }, (_, j) =>
-      shiftDate(start, j),
-    ).filter((d) => set.has(d)).length;
-    return { start, count, credit: Math.min(count, target) / target };
-  });
+function rankForWeeks(weeks) {
   const score = (weeks.reduce((n, w) => n + w.credit, 0) / 12) * 100;
   const rank = RANKS.filter((r) => r.min <= score + 1e-8).at(-1);
   const next = RANKS[rank.index + 1];
@@ -71,6 +56,29 @@ export function consistency(events, today, target = 4) {
     rank.index < 7
       ? Math.min(99, Math.floor((progress % 25) * 4))
       : Math.floor(progress);
+  return { score, rank, next, division, lp, progress };
+}
+
+function weeklyCredit(count, target) {
+  return Math.min(count, target) / target;
+}
+
+export function consistency(events, today, target = 4) {
+  const days = [
+    ...new Set(
+      events.filter((e) => e.countsDay && e.date <= today).map((e) => e.date),
+    ),
+  ].sort();
+  const set = new Set(days);
+  const week = monday(today);
+  // Only completed calendar weeks affect rank; partial current weeks never punish rest days.
+  const weeks = Array.from({ length: 12 }, (_, i) => {
+    const start = shiftDate(week, -7 * (12 - i));
+    const count = Array.from({ length: 7 }, (_, j) =>
+      shiftDate(start, j),
+    ).filter((d) => set.has(d)).length;
+    return { start, count, credit: weeklyCredit(count, target) };
+  });
   let streak = 0;
   for (const w of [...weeks].reverse()) {
     if (w.count < target) break;
@@ -81,12 +89,7 @@ export function consistency(events, today, target = 4) {
     days,
     set,
     weeks,
-    score,
-    rank,
-    next,
-    division,
-    lp,
-    progress,
+    ...rankForWeeks(weeks),
     streak,
     thisWeek,
     target,
@@ -94,6 +97,50 @@ export function consistency(events, today, target = 4) {
     ranked: days.length > 0,
   };
 }
+// Replay completed weeks from the same sorted, unique training days as the dashboard.
+// Each point takes effect on Monday. Missing weeks contribute zero, including
+// the weeks before the first record, since rankForWeeks always divides by 12.
+export function rankHistory({ days, weeks, target }) {
+  const points = [];
+  let best = null;
+  if (!days.length) return { points, best };
+
+  const counts = new Map();
+  for (const day of days) {
+    const start = monday(day);
+    counts.set(start, (counts.get(start) ?? 0) + 1);
+  }
+
+  const window = [];
+  const last = weeks.at(-1).start;
+  for (
+    let start = monday(days[0]);
+    start <= last;
+    start = shiftDate(start, 7)
+  ) {
+    window.push({ credit: weeklyCredit(counts.get(start) ?? 0, target) });
+    if (window.length > 12) window.shift();
+    const result = rankForWeeks(window);
+    const previous = points.at(-1);
+    const changed =
+      previous &&
+      (previous.rank !== result.rank || previous.division !== result.division);
+    const point = {
+      ...result,
+      date: shiftDate(start, 7),
+      change: changed
+        ? result.score > previous.score
+          ? "Promotion"
+          : "Demotion"
+        : null,
+    };
+    points.push(point);
+    // Keep the first date at a tied peak, ignoring floating-point noise.
+    if (!best || point.score > best.score + 1e-8) best = point;
+  }
+  return { points, best };
+}
+
 export function dashboard(snapshots, today, target = 4, profile = {}) {
   const all = Object.values(snapshots).flatMap((s) => s?.events || []);
   const future = all.filter((e) => e.date > today).length;
