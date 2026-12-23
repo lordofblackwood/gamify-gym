@@ -1,3 +1,4 @@
+import { RankHistory } from "./RankHistory";
 import { RANKS } from "../lib/scoring.mjs";
 import { ConsistencyPanel } from "./Dashboard";
 import { RankEmblem, Icon } from "./Icons";
@@ -46,6 +47,7 @@ export function Ranked({ data, prefs, onPreferences }) {
           <span>LP this division</span>
         </div>
       </section>
+      <RankHistory data={data} />
       <div className="section-heading">
         <h2>THE RANKED LADDER</h2>
         <span className="small muted">Your consistency score</span>
