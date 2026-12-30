@@ -1,5 +1,61 @@
 import { useState } from "react";
 import { ActivityList, weight } from "./Dashboard";
+import { SOURCE_NAMES } from "../../public/shared/history.mjs";
+
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (typeof value === "string" && /^(?:[\t\r\n]|\s*[=+@-])/.test(text)) {
+    text = "'" + text;
+  }
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+function downloadHistory(events, unit) {
+  const rows = [
+    [
+      "Date",
+      "Tracker",
+      "Exercise",
+      "Variation",
+      "Set type",
+      "Load",
+      "Unit",
+      "Sets",
+      "Reps per set",
+      "Outcome",
+    ],
+  ];
+  for (const e of events) {
+    const convert = e.weight != null && e.unit === "lb" && unit === "kg";
+    const load = convert
+      ? Number((e.weight / 2.2046226218).toFixed(1))
+      : e.weight;
+    rows.push([
+      e.date,
+      SOURCE_NAMES[e.source],
+      e.name,
+      e.variant,
+      e.kind,
+      load ?? e.weightLabel,
+      load == null ? "" : convert ? "kg" : e.unit,
+      e.sets,
+      e.actualReps?.join(" + ") ?? e.reps,
+      e.outcome ?? (e.success ? "completed" : "failed"),
+    ]);
+  }
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "powerlevel-training-history.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function History({ data, unit, onUnit }) {
   const [source, setSource] = useState("all");
   const [query, setQuery] = useState("");
@@ -82,9 +138,19 @@ export function History({ data, unit, onUnit }) {
           )}
         </div>
         {data.events.length > 0 && (
-          <p className="small muted" role="status">
-            {events.length} matching {events.length === 1 ? "entry" : "entries"}
-          </p>
+          <div className="button-row">
+            <p className="small muted" role="status">
+              {events.length} matching{" "}
+              {events.length === 1 ? "entry" : "entries"}
+            </p>
+            <button
+              className="text-button"
+              disabled={!events.length}
+              onClick={() => downloadHistory(events, unit)}
+            >
+              Download CSV
+            </button>
+          </div>
         )}
         {data.events.length && !events.length ? (
           <p className="empty-copy">
