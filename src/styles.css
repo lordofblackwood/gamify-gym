@@ -850,6 +850,34 @@ select {
   font-size: 12px;
   padding: 10px 4px;
 }
+@media (max-width: 700px) {
+  .history-controls .filter-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1;
+    overflow: visible;
+    padding: 0;
+    margin-bottom: 16px;
+  }
+  .history-controls .filter-rail button {
+    font-size: 12px;
+    padding: 8px 4px;
+    white-space: normal;
+  }
+  .history-controls .unit-label {
+    flex-direction: column;
+    font-size: 12px;
+  }
+  .history-controls .unit-label select {
+    font-size: 16px;
+    min-width: 48px;
+  }
+}
+@media (max-width: 439px) {
+  .history-controls .filter-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .history-panel {
   padding: 4px 15px;
 }
